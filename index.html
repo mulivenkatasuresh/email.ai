@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Email Writer — Advanced (HTML/CSS/JS)</title>
+  <style>
+    :root{
+      --bg:#0b1220; --panel:#10192e; --panel-2:#0f1730; --muted:#7f8da9; --text:#e8eefc; --accent:#7c9bff; --accent-2:#22d3ee; --warn:#f59e0b; --ok:#22c55e;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial,sans-serif;background:radial-gradient(1200px 700px at 10% 0%,#0f1b37 0%, var(--bg) 50%) no-repeat;color:var(--text);}
+    .app{display:grid;grid-template-columns:360px 1fr;gap:16px;min-height:100vh}
+    aside{background:linear-gradient(180deg,var(--panel),var(--panel-2));padding:18px;border-right:1px solid #1b2947}
+    main{padding:18px 18px 28px 0}
+    h1{font-size:20px;margin:0 0 14px;letter-spacing:.3px}
+    .sub{font-size:12px;color:var(--muted);margin-top:-6px;margin-bottom:10px}
+    .card{background:rgba(255,255,255,.03);border:1px solid #1b2947;border-radius:16px;padding:14px;margin-bottom:12px}
+    label{display:block;font-size:12px;color:var(--muted);margin:8px 0 6px}
+    input[type="text"], input[type="email"], textarea, select{
+      width:100%;background:#0c1530;border:1px solid #1b2947;color:var(--text);padding:10px 12px;border-radius:10px;outline:none
+    }
+    textarea{resize:vertical;min-height:90px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .slider-row{display:flex;align-items:center;gap:8px}
+    input[type="range"]{width:100%}
+    .tag{display:inline-flex;align-items:center;gap:6px;background:#0c1530;border:1px solid #1b2947;border-radius:999px;padding:6px 10px;font-size:12px;color:var(--muted)}
+    .btn{display:inline-flex;align-items:center;gap:8px;border:1px solid #2a3b66;background:linear-gradient(180deg,#17244b,#0e1a3a);color:#eaf2ff;padding:10px 14px;border-radius:12px;cursor:pointer;user-select:none}
+    .btn:hover{filter:brightness(1.08)}
+    .btn:active{transform:translateY(1px)}
+    .btn.primary{border-color:#3b4db3;background:linear-gradient(180deg,#2a3dd9,#2030a6)}
+    .btn.ghost{background:transparent}
+    .btn.warn{border-color:#a36b06;background:linear-gradient(180deg,#f59e0b,#b66d06);color:#0b1220}
+    .toolbar{display:flex;flex-wrap:wrap;gap:8px}
+
+    /* Output */
+    .editor{
+      background:linear-gradient(180deg,var(--panel),var(--panel-2));
+      border:1px solid #1b2947;border-radius:16px;padding:16px;min-height:420px
+    }
+    .editor h2{margin:0 0 10px;font-size:18px}
+    .subject{font-weight:600;margin-bottom:8px}
+    .output{white-space:pre-wrap;line-height:1.6;background:#0c1530;border:1px solid #1b2947;border-radius:12px;padding:12px;min-height:260px}
+
+    .meta{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+    .kpi{background:#0c1530;border:1px solid #1b2947;border-radius:12px;padding:8px 10px;color:var(--muted);font-size:12px}
+
+    .history{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+    .hist-item{background:#0c1530;border:1px solid #1b2947;border-radius:12px;padding:10px}
+    .hist-item h4{margin:0 0 6px;font-size:13px}
+
+    .badge{border:1px solid #2a3b66;background:#0e1a3a;color:#c6d4ff;font-size:11px;border-radius:999px;padding:2px 8px}
+
+    .footer{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+    .help{color:var(--muted);font-size:12px}
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <h1>Email Writer</h1>
+      <div class="sub">Build polished emails with tone, purpose, and AI prompts.</div>
+
+      <div class="card">
+        <label for="emailType">Email type</label>
+        <select id="emailType">
+          <option value="cold">Cold outreach</option>
+          <option value="followup">Follow-up</option>
+          <option value="meeting">Meeting request</option>
+          <option value="thankyou">Thank you</option>
+          <option value="apology">Apology</option>
+          <option value="support">Support reply</option>
+          <option value="proposal">Proposal</option>
+        </select>
+        <div class="row">
+          <div>
+            <label for="tone">Tone</label>
+            <select id="tone">
+              <option>Professional</option>
+              <option>Friendly</option>
+              <option>Persuasive</option>
+              <option>Concise</option>
+              <option>Empathetic</option>
+              <option>Direct</option>
+            </select>
+          </div>
+          <div>
+            <label for="formality">Formality</label>
+            <select id="formality">
+              <option>Neutral</option>
+              <option>Formal</option>
+              <option>Casual</option>
+            </select>
+          </div>
+        </div>
+        <label for="length">Length (<span id="lengthLabel">140</span> words)</label>
+        <div class="slider-row">
+          <input id="length" type="range" min="60" max="350" step="10" value="140"/>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <div>
+            <label for="recipient">Recipient name</label>
+            <input id="recipient" type="text" placeholder="e.g., Ms. Priya" />
+          </div>
+          <div>
+            <label for="role">Recipient role</label>
+            <input id="role" type="text" placeholder="e.g., Hiring Manager" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="company">Company/Org</label>
+            <input id="company" type="text" placeholder="e.g., First Advantage" />
+          </div>
+          <div>
+            <label for="sender">Your name</label>
+            <input id="sender" type="text" placeholder="e.g., Suresh" />
+          </div>
+        </div>
+        <label for="goal">Goal / Ask</label>
+        <input id="goal" type="text" placeholder="e.g., Request a 15‑min intro call next week" />
+        <label for="context">Context</label>
+        <textarea id="context" placeholder="Key details: what you offer, reference, deadlines, product value, issue description, etc."></textarea>
+        <label for="bullets">Bullet points (optional)</label>
+        <textarea id="bullets" placeholder="One idea per line"></textarea>
+        <div class="row">
+          <div>
+            <label for="cta">Call to action</label>
+            <input id="cta" type="text" placeholder="e.g., Are you available Tue or Wed?" />
+          </div>
+          <div>
+            <label for="signoff">Sign‑off</label>
+            <input id="signoff" type="text" placeholder="e.g., Best regards" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <button class="btn primary" id="btnGenerate">Generate (Rules)</button>
+          <button class="btn" id="btnImprove">Improve</button>
+          <button class="btn" id="btnShorten">Shorten</button>
+          <button class="btn" id="btnExpand">Expand</button>
+          <button class="btn ghost" id="btnClear">Clear</button>
+        </div>
+        <div class="sub" style="margin-top:8px">Tip: "Generate (Rules)" works offline. To use a real LLM, wire the <span class="badge">Use AI (API)</span> button in the editor.</div>
+      </div>
+
+      <div class="card">
+        <label>Prompt preview</label>
+        <textarea id="promptPreview" readonly></textarea>
+      </div>
+    </aside>
+
+    <main>
+      <div class="editor" id="editor">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div>
+            <h2>Draft</h2>
+            <div class="meta">
+              <div class="kpi">Words: <span id="kWords">0</span></div>
+              <div class="kpi">Chars: <span id="kChars">0</span></div>
+              <div class="kpi">Reading time: <span id="kRead">0s</span></div>
+            </div>
+          </div>
+          <div class="toolbar">
+            <button class="btn" id="btnCopy">Copy</button>
+            <button class="btn" id="btnDownload">Download .txt</button>
+            <button class="btn warn" id="btnUseAI">Use AI (API)</button>
+          </div>
+        </div>
+        <div class="subject" id="subject">Subject: —</div>
+        <div class="output" id="output" contenteditable="true" spellcheck="true"></div>
+        <div class="footer">
+          <span class="help">You can edit the draft directly. Select text and press <b>Ctrl/Cmd+B</b> or <b>Ctrl/Cmd+I</b> for emphasis in your email client later.</span>
+        </div>
+      </div>
+
+      <h3 style="margin:16px 0 8px">History</h3>
+      <div class="history" id="history"></div>
+    </main>
+  </div>
+
+  <script>
+    // --- Utilities ---
+    const $ = (sel)=>document.querySelector(sel);
+    const $$ = (sel)=>Array.from(document.querySelectorAll(sel));
+    const state = { drafts: [] };
+
+    const fields = ["emailType","tone","formality","length","recipient","role","company","sender","goal","context","bullets","cta","signoff"];
+    const getForm = () => Object.fromEntries(fields.map(id=>[id,$(`#${id}`).value.trim()]));
+
+    function clamp(n,min,max){return Math.max(min,Math.min(max,n));}
+
+    function countStats(text){
+      const words=(text.match(/\b\w+\b/g)||[]).length;
+      const chars=text.length;
+      const readSec=Math.ceil(words/3.5); // ~210 wpm ~ 3.5 wps
+      return {words,chars,read:readSec};
+    }
+
+    function updateKPI(){
+      const txt = $('#output').innerText.trim();
+      const {words,chars,read}=countStats(txt);
+      $('#kWords').textContent=words;
+      $('#kChars').textContent=chars;
+      $('#kRead').textContent= read < 60 ? `${read}s` : `${Math.round(read/60)}m`;
+    }
+
+    // --- Prompt Preview (for API use) ---
+    function buildPrompt(form){
+      const bullets = form.bullets.split(/\n+/).filter(Boolean).map(b=>`- ${b}`).join('\n');
+      return `You are an expert email copywriter. Write a ${form.tone.toLowerCase()} ${form.formality.toLowerCase()} ${form.emailType} email. Target length: ${form.length} words.\n\nRecipient: ${form.recipient || '—'} (${form.role||'—'}) at ${form.company||'—'}.\nSender: ${form.sender||'—'}.\nGoal: ${form.goal||'—'}.\nContext:\n${form.context||'—'}\n\nBullet points (if any):\n${bullets||'—'}\n\nInclude a clear call to action: "${form.cta||''}" and end with the sign-off "${form.signoff||'Best regards'}".`;
+    }
+
+    function setPromptPreview(){
+      $('#promptPreview').value = buildPrompt(getForm());
+    }
+
+    // --- Rule-based Generator (offline) ---
+    const SUBJECT_TEMPLATES = {
+      cold: [
+        'Quick intro from {{sender}} — {{benefit}}',
+        '{{company}} × {{yourCompany}}: {{shortGoal}}',
+        'Idea for {{company}}: {{benefit}}'
+      ],
+      followup: [
+        'Following up on {{topic}}',
+        'Gentle nudge: {{shortGoal}}',
+        'Re: {{topic}} — next steps?'
+      ],
+      meeting: [
+        'Time for a quick {{duration}} chat?',
+        'Schedule a {{duration}} call this week?',
+        'Availability for a {{duration}} meeting'
+      ],
+      thankyou: [
+        'Thank you, {{recipient}}',
+        'Appreciate your time on {{topic}}',
+        'Grateful for the support'
+      ],
+      apology: [
+        'Apology regarding {{topic}}',
+        'We’re sorry about {{topic}}',
+        'Making this right: {{topic}}'
+      ],
+      support: [
+        'Support request: {{topic}}',
+        'We’re on it: {{ticket}}',
+        'Update on your case {{ticket}}'
+      ],
+      proposal: [
+        'Proposal: {{shortGoal}}',
+        '{{yourCompany}} → {{company}}: Proposal',
+        'Plan to achieve {{benefit}}'
+      ]
+    };
+
+    function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+
+    function template(str, map){
+      return str.replace(/{{(.*?)}}/g, (_,k)=> (map[k.trim()] ?? ''));
+    }
+
+    function summarizeGoal(goal){
+      if(!goal) return 'next steps';
+      const g=goal.toLowerCase();
+      return g.length>40? g.slice(0,37)+'…' : g;
+    }
+
+    function deriveBenefit(context){
+      if(!context) return 'save time and reduce effort';
+      const kw=['save time','reduce cost','improve quality','increase conversion','automate','optimize','reliability'];
+      const found=kw.find(k=>context.toLowerCase().includes(k));
+      return found || 'improve results';
+    }
+
+    function buildSubject(form){
+      const map={
+        sender: form.sender||'me',
+        company: form.company||'your team',
+        yourCompany: form.sender||'me',
+        shortGoal: summarizeGoal(form.goal),
+        benefit: deriveBenefit(form.context),
+        topic: summarizeGoal(form.context.split(/\n|\.\s/)[0]||form.goal||''),
+        duration: '15‑min',
+        ticket: Math.floor(1000+Math.random()*9000)
+      };
+      const tpl = pick(SUBJECT_TEMPLATES[form.emailType]||SUBJECT_TEMPLATES.cold);
+      return template(tpl,map).replace(/\s+/g,' ').trim();
+    }
+
+    function buildBody(form){
+      const greeting = form.formality==='Formal' ? `Dear ${form.recipient||'Team'},` : `Hi ${form.recipient||'there'},`;
+      const openerMap={
+        Professional: 'I hope you are doing well.',
+        Friendly: 'Hope your week is going great!',
+        Persuasive: 'I’ll keep this brief and valuable.',
+        Concise: 'Cutting right to the chase.',
+        Empathetic: 'I understand your time is limited, so I’ll be brief.',
+        Direct: 'Sharing a quick proposal.'
+      };
+      const opener = openerMap[form.tone]||openerMap.Professional;
+      const bullets = form.bullets.split(/\n+/).filter(Boolean);
+      const bodyParts = [];
+
+      // Intro
+      const intro = `I’m ${form.sender||'—'}. ${form.goal?`${form.goal}.`:''}`.trim();
+      bodyParts.push(opener + ' ' + intro);
+
+      // Context / Value
+      if(form.context){
+        bodyParts.push(form.context);
+      }
+
+      if(bullets.length){
+        bodyParts.push('Key points:');
+        bodyParts.push(bullets.map(b=>`• ${b}`).join('\n'));
+      }
+
+      // CTA
+      const cta = form.cta || 'Would you be open to a brief call next week?';
+      bodyParts.push(cta);
+
+      // Signoff
+      const sign = (form.signoff||'Best regards') + `,\n${form.sender||''}`;
+
+      const body = [greeting,'',...bodyParts,'',sign].join('\n');
+
+      // Length adjust (very simple heuristic)
+      const target = parseInt(form.length||140,10);
+      const {words} = countStats(body);
+      if(words>target*1.2){
+        return body.split('\n').filter(l=>!l.toLowerCase().startsWith('key points:')).join('\n');
+      }
+      return body;
+    }
+
+    function renderDraft(subject, body){
+      $('#subject').textContent = 'Subject: ' + subject;
+      $('#output').innerText = body;
+      updateKPI();
+    }
+
+    function saveHistory(subject, body){
+      const item={ id:Date.now(), subject, body };
+      state.drafts.unshift(item);
+      localStorage.setItem('ai-email-history', JSON.stringify(state.drafts.slice(0,30)));
+      paintHistory();
+    }
+
+    function paintHistory(){
+      const wrap=$('#history');
+      wrap.innerHTML='';
+      state.drafts.forEach(d=>{
+        const el=document.createElement('div');
+        el.className='hist-item';
+        el.innerHTML=`<h4>${d.subject}</h4><div style="font-size:12px;color:var(--muted);white-space:pre-wrap;max-height:120px;overflow:auto">${d.body}</div><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn" data-id="${d.id}" data-act="restore">Restore</button><button class="btn" data-id="${d.id}" data-act="copy">Copy</button></div>`;
+        wrap.appendChild(el);
+      })
+    }
+
+    function loadHistory(){
+      try{ state.drafts = JSON.parse(localStorage.getItem('ai-email-history')||'[]'); }
+      catch{ state.drafts=[] }
+      paintHistory();
+    }
+
+    // --- Actions ---
+    $('#length').addEventListener('input', e=>{ $('#lengthLabel').textContent=e.target.value; setPromptPreview(); });
+    $$('#emailType,#tone,#formality,#recipient,#role,#company,#sender,#goal,#context,#bullets,#cta,#signoff'.replace(/#/g,' #')).forEach(el=>{
+      el.addEventListener('input', setPromptPreview);
+    });
+
+    $('#btnGenerate').addEventListener('click', ()=>{
+      const form=getForm();
+      const subject=buildSubject(form);
+      const body=buildBody(form);
+      renderDraft(subject, body);
+      saveHistory(subject, body);
+      setPromptPreview();
+    });
+
+    $('#btnImprove').addEventListener('click', ()=>{
+      const txt=$('#output').innerText;
+      if(!txt.trim()) return;
+      const improved = txt
+        .replace(/\bI am\b/g,'I\'m')
+        .replace(/\bWe are\b/g,'We\'re')
+        .replace(/\s{2,}/g,' ')
+        .replace(/\n{3,}/g,'\n\n');
+      $('#output').innerText=improved;
+      updateKPI();
+    });
+    $('#btnShorten').addEventListener('click', ()=>{
+      const txt=$('#output').innerText.split('\n');
+      const trimmed = txt.filter(l=>!l.toLowerCase().includes('key points:')).join('\n');
+      $('#output').innerText=trimmed;
+      updateKPI();
+    });
+    $('#btnExpand').addEventListener('click', ()=>{
+      const txt=$('#output').innerText;
+      const extra='\n\nIf it helps, I can share a brief demo or references from similar work.';
+      $('#output').innerText= txt + extra;
+      updateKPI();
+    });
+
+    $('#btnClear').addEventListener('click', ()=>{
+      $('#output').innerText='';
+      $('#subject').textContent='Subject: —';
+      updateKPI();
+    });
+
+    $('#btnCopy').addEventListener('click', async ()=>{
+      const txt=''+$('#subject').textContent+'\n\n'+$('#output').innerText;
+      await navigator.clipboard.writeText(txt);
+      flash($('#btnCopy'),'Copied!');
+    });
+
+    $('#btnDownload').addEventListener('click', ()=>{
+      const blob=new Blob([$('#subject').textContent+"\n\n"+$('#output').innerText],{type:'text/plain'});
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download='email-draft.txt';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    // --- History actions ---
+    $('#history').addEventListener('click', (e)=>{
+      const b=e.target.closest('button');
+      if(!b) return;
+      const id=+b.dataset.id; const act=b.dataset.act;
+      const d=state.drafts.find(x=>x.id===id); if(!d) return;
+      if(act==='restore'){ renderDraft(d.subject,d.body); }
+      if(act==='copy'){ navigator.clipboard.writeText(d.subject+'\n\n'+d.body); flash(b,'Copied!'); }
+    });
+
+    // --- API integration (plug your backend / LLM here) ---
+    async function callAI(prompt){
+      // Replace this with your actual API call.
+      // Example backend route expected: POST /api/generate { prompt }
+      // The function returns { subject: string, body: string }
+      //
+      // If you use an external LLM, do NOT expose your API key in the browser. 
+      // Create a small server and proxy your request securely.
+      
+      // Placeholder fake delay + echo
+      await new Promise(r=>setTimeout(r,300));
+      const form=getForm();
+      return { subject: buildSubject(form)+ ' (AI)', body: buildBody(form) + '\n\n— Generated via AI API placeholder' };
+    }
+
+    $('#btnUseAI').addEventListener('click', async ()=>{
+      const prompt = buildPrompt(getForm());
+      $('#promptPreview').value = prompt;
+      toggleBusy(true);
+      try{
+        const {subject, body} = await callAI(prompt);
+        renderDraft(subject, body);
+        saveHistory(subject, body);
+      }catch(err){
+        alert('API error: '+err.message);
+      }finally{ toggleBusy(false); }
+    });
+
+    function toggleBusy(on){
+      const btn=$('#btnUseAI');
+      btn.disabled=on; btn.textContent= on? 'Generating…' : 'Use AI (API)';
+    }
+
+    function flash(el, text){
+      const old = el.textContent; el.textContent = text; el.disabled=true;
+      setTimeout(()=>{ el.textContent=old; el.disabled=false; }, 900);
+    }
+
+    // Hotkeys: Ctrl/Cmd+Enter to generate
+    document.addEventListener('keydown', (e)=>{
+      if((e.ctrlKey||e.metaKey) && e.key==='Enter'){ $('#btnGenerate').click(); }
+    });
+
+    // Content KPI updates on edit
+    $('#output').addEventListener('input', updateKPI);
+
+    // Init
+    loadHistory();
+    setPromptPreview();
+    updateKPI();
+  </script>
+</body>
+</html>
